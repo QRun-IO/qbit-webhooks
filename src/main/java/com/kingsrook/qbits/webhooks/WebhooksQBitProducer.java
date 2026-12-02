@@ -220,7 +220,7 @@ public class WebhooksQBitProducer implements QBitMetaDataProducer<WebhooksQBitCo
       {
          output.add(widget);
       }
-      for(QWidgetMetaData widget : WebhooksApp.widgets())
+      for(QWidgetMetaData widget : WebhooksApp.widgets(qInstance))
       {
          output.add(widget);
       }

@@ -47,6 +47,7 @@ import com.kingsrook.qqq.backend.core.model.actions.widgets.RenderWidgetOutput;
 import com.kingsrook.qqq.backend.core.model.dashboard.widgets.RawHTML;
 import com.kingsrook.qqq.backend.core.model.dashboard.widgets.WidgetType;
 import com.kingsrook.qqq.backend.core.model.data.QRecord;
+import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
 import com.kingsrook.qqq.backend.core.model.metadata.dashboard.QWidgetMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.layout.QAppMetaData;
@@ -79,15 +80,25 @@ public final class WebhooksApp
 
 
    /*******************************************************************************
-    ** The widgets (home and secret value).
+    ** The widgets (health, home, and secret value).
+    **
+    ** The health widget links to QQQ's central health_check table, so it follows
+    ** that table's read permission only when the hosting instance defines it.
+    ** Without it (no health monitoring metadata), a permission referencing the
+    ** missing table would break listing all permissions, so the widget falls
+    ** back to the webhooks permissions.
     *******************************************************************************/
-   public static List<QWidgetMetaData> widgets()
+   public static List<QWidgetMetaData> widgets(QInstance qInstance)
    {
+      QPermissionRules healthRules = qInstance.getTable(HealthMetaDataProvider.CHECK_TABLE) == null
+         ? WebhooksTables.permissionRules()
+         : new QPermissionRules().withLevel(PermissionLevel.HAS_ACCESS_PERMISSION)
+            .withCustomPermissionChecker(UseTablePermissionCustomPermissionChecker.build(HealthMetaDataProvider.CHECK_TABLE, TablePermissionSubType.READ));
+
       return (List.of(
          new QWidgetMetaData().withName(HEALTH_WIDGET).withLabel("System Health").withType(WidgetType.STATISTICS.getType())
             .withCodeReference(new QCodeReference(WebhooksHealthWidget.class)).withGridColumns(12)
-            .withPermissionRules(new QPermissionRules().withLevel(PermissionLevel.HAS_ACCESS_PERMISSION)
-               .withCustomPermissionChecker(UseTablePermissionCustomPermissionChecker.build(HealthMetaDataProvider.CHECK_TABLE, TablePermissionSubType.READ))),
+            .withPermissionRules(healthRules),
          new QWidgetMetaData().withName(HOME_WIDGET).withLabel("Overview").withType(WidgetType.HTML.getType())
             .withCodeReference(new QCodeReference(HomeRenderer.class)).withGridColumns(12).withIsCard(false)
             .withPermissionRules(WebhooksTables.permissionRules()),
