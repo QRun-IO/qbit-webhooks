@@ -6,6 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 ### Fixed
+- The System Health widget no longer ties its permission to QQQ's `health_check` table when the hosting instance does not define it (no health monitoring metadata); it falls back to the webhooks permissions, so listing all permissions no longer throws a NullPointerException. With `health_check` present it still follows that table's read permission.
 - QBit metadata now reads the Maven artifact version from a filtered resource, keeping snapshot and release versions in sync with the help bundle.
 
 ### Added

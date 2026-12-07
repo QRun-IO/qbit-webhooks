@@ -23,10 +23,13 @@ package com.kingsrook.qbits.webhooks.health;
 
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collection;
 import java.util.List;
 import com.kingsrook.qbits.webhooks.WebhooksTestSupport;
 import com.kingsrook.qbits.webhooks.app.WebhooksApp;
 import com.kingsrook.qbits.webhooks.support.SystemWrites;
+import com.kingsrook.qqq.backend.core.actions.permissions.PermissionsHelper;
+import com.kingsrook.qqq.backend.core.actions.permissions.TablePermissionSubType;
 import com.kingsrook.qqq.backend.core.context.QContext;
 import com.kingsrook.qqq.backend.core.health.HealthMetaDataProvider;
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QCriteriaOperator;
@@ -35,6 +38,8 @@ import com.kingsrook.qqq.backend.core.model.actions.widgets.RenderWidgetInput;
 import com.kingsrook.qqq.backend.core.model.dashboard.widgets.StatisticsData;
 import com.kingsrook.qqq.backend.core.model.dashboard.widgets.WidgetType;
 import com.kingsrook.qqq.backend.core.model.data.QRecord;
+import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
+import com.kingsrook.qqq.backend.core.model.metadata.permissions.QPermissionRules;
 import com.kingsrook.qqq.backend.core.model.session.QSession;
 import com.kingsrook.qqq.backend.core.utils.JsonUtils;
 import org.junit.jupiter.api.Test;
@@ -77,6 +82,55 @@ class WebhooksHealthWidgetTest
       }
       SystemWrites.updateOne(HealthMetaDataProvider.COMPONENT_TABLE, new QRecord().withValue("id", component.getValue("id")).withValue("status", null));
       assertThat(render().getCount()).isEqualTo("UNKNOWN");
+   }
+
+
+
+   /*******************************************************************************
+    ** A host without health monitoring (no health_check table) must still be
+    ** able to list all permissions: the health widget falls back to the
+    ** webhooks permissions rather than referencing the missing table.
+    *******************************************************************************/
+   @Test
+   void producesCleanlyWithoutHealthCheckTable() throws Exception
+   {
+      QInstance instance = WebhooksTestSupport.setUp();
+      assertThat(instance.getTable(HealthMetaDataProvider.CHECK_TABLE)).isNull();
+
+      QPermissionRules rules = instance.getWidget(WebhooksApp.HEALTH_WIDGET).getPermissionRules();
+      assertThat(rules.getPermissionBaseName()).isEqualTo("webhooks");
+
+      Collection<String> names = PermissionsHelper.getAllAvailablePermissionNames(instance);
+      assertThat(names).isNotEmpty().noneMatch(name -> name.startsWith(HealthMetaDataProvider.CHECK_TABLE));
+   }
+
+
+
+   /*******************************************************************************
+    ** When the host does define health_check, the health widget keeps following
+    ** that table's read permission.
+    *******************************************************************************/
+   @Test
+   void followsHealthCheckTableWhenPresent() throws Exception
+   {
+      QInstance instance = WebhooksTestSupport.setUp(config -> { }, i ->
+      {
+         try
+         {
+            new HealthMetaDataProvider().defineAll(i, WebhooksTestSupport.MEMORY, null);
+         }
+         catch(Exception e)
+         {
+            throw new IllegalStateException(e);
+         }
+      });
+      assertThat(instance.getTable(HealthMetaDataProvider.CHECK_TABLE)).isNotNull();
+
+      QPermissionRules rules = instance.getWidget(WebhooksApp.HEALTH_WIDGET).getPermissionRules();
+      assertThat(rules.getCustomPermissionChecker()).isNotNull();
+
+      assertThat(PermissionsHelper.getAllAvailablePermissionNames(instance))
+         .contains(PermissionsHelper.getTablePermissionName(HealthMetaDataProvider.CHECK_TABLE, TablePermissionSubType.READ));
    }
 
 
