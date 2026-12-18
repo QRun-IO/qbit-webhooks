@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -48,8 +53,8 @@ import com.kingsrook.qqq.backend.core.model.session.QSession;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 
 /*******************************************************************************
@@ -209,12 +214,12 @@ class WebhooksPermissionsTest
       instance = WebhooksTestSupport.setUp(config -> config
          .withSecurityFields(List.of(new QFieldMetaData("storeId", QFieldType.INTEGER)))
          .withRecordSecurityLocks(List.of(new RecordSecurityLock().withFieldName("storeId").withSecurityKeyType("store"))), qInstance ->
-      {
-         qInstance.addSecurityKeyType(new QSecurityKeyType().withName("store").withAllAccessKeyName("storeAll"));
-         QTableMetaData person = qInstance.getTable(WebhooksTestSupport.PERSON);
-         person.addField(new QFieldMetaData("storeId", QFieldType.INTEGER).withBackendName("store_id"));
-         person.withRecordSecurityLock(new RecordSecurityLock().withFieldName("storeId").withSecurityKeyType("store"));
-      });
+         {
+            qInstance.addSecurityKeyType(new QSecurityKeyType().withName("store").withAllAccessKeyName("storeAll"));
+            QTableMetaData person = qInstance.getTable(WebhooksTestSupport.PERSON);
+            person.addField(new QFieldMetaData("storeId", QFieldType.INTEGER).withBackendName("store_id"));
+            person.withRecordSecurityLock(new RecordSecurityLock().withFieldName("storeId").withSecurityKeyType("store"));
+         });
       QContext.init(instance, WebhooksTestSupport.adminSession().withSecurityKeyValue("storeAll", true));
 
       Integer endpointId = WebhooksTestSupport.endpoint("store1", "http://127.0.0.1:9/hook");

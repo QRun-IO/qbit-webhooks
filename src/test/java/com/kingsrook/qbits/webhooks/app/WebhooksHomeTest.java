@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -113,8 +118,8 @@ class WebhooksHomeTest
       Integer good = WebhooksTestSupport.endpoint("good", receiver.url("/ok"));
       Integer bad  = WebhooksTestSupport.endpoint("bad <b>", receiver.url("/fail"));
       receiver.respond(r -> r.path().equals("/fail") ? Receiver.Response.of(500) : Receiver.Response.of(200));
-      WebhooksTestSupport.subscribe(good, "person.inserted", s -> { });
-      WebhooksTestSupport.subscribe(bad, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(good, "person.inserted");
+      WebhooksTestSupport.subscribe(bad, "person.inserted");
       for(int i = 0; i < 3; i++)
       {
          WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "P" + i));

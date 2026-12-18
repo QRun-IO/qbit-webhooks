@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -101,7 +106,10 @@ public final class WebhooksTestSupport
     *******************************************************************************/
    public static QInstance setUp() throws QException
    {
-      return (setUp(config -> { }));
+      return (setUp(config ->
+      {
+         // Use the default test configuration.
+      }));
    }
 
 
@@ -111,7 +119,10 @@ public final class WebhooksTestSupport
     *******************************************************************************/
    public static QInstance setUp(Consumer<WebhooksQBitConfig> tweak) throws QException
    {
-      return (setUp(tweak, instance -> { }));
+      return (setUp(tweak, instance ->
+      {
+         // Use the default test configuration.
+      }));
    }
 
 
@@ -230,6 +241,19 @@ public final class WebhooksTestSupport
          .withValue("allowInternalTargets", true).withValue("internalAllowlist", "127.0.0.1")).getValueInteger("id");
       EndpointSecrets.rotate(id, "test");
       return (id);
+   }
+
+
+
+   /*******************************************************************************
+    ** Subscribe with the default settings for this event.
+    *******************************************************************************/
+   public static Integer subscribe(Integer endpointId, String eventType) throws QException
+   {
+      return (subscribe(endpointId, eventType, record ->
+      {
+         // Leave the subscription defaults intact.
+      }));
    }
 
 

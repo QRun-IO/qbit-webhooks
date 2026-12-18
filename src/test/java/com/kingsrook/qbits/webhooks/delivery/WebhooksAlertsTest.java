@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -79,7 +84,7 @@ class WebhooksAlertsTest
       assertThat(WebhooksAlerts.available()).isTrue();
       receiver.respond(r -> Receiver.Response.of(500));
       Integer endpointId = WebhooksTestSupport.endpoint("crm", receiver.url("/hook"));
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       for(int i = 0; i < 3; i++)
       {
          WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "P" + i));

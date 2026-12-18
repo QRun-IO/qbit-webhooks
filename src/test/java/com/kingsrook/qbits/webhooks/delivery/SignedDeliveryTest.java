@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -23,8 +28,8 @@ package com.kingsrook.qbits.webhooks.delivery;
 
 import java.time.Duration;
 import java.util.List;
-import com.kingsrook.qbits.webhooks.WebhooksTestSupport.Receiver;
 import com.kingsrook.qbits.webhooks.WebhooksTestSupport;
+import com.kingsrook.qbits.webhooks.WebhooksTestSupport.Receiver;
 import com.kingsrook.qbits.webhooks.metadata.WebhooksTables;
 import com.kingsrook.qbits.webhooks.processes.WebhooksProcesses;
 import com.kingsrook.qbits.webhooks.secrets.EndpointSecrets;
@@ -82,7 +87,7 @@ class SignedDeliveryTest
    void insertIsDeliveredSignedAndVerifiable() throws Exception
    {
       Integer endpointId = WebhooksTestSupport.endpoint("crm", receiver.url("/hook"));
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Ada").withValue("lastName", "Lovelace"));
 
       List<QRecord> deliveries = WebhooksTestSupport.all(WebhooksTables.DELIVERY);
@@ -125,7 +130,7 @@ class SignedDeliveryTest
    void tamperedBodyFailsVerification() throws Exception
    {
       Integer endpointId = WebhooksTestSupport.endpoint("crm", receiver.url("/hook"));
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Ada"));
       new DeliveryEngine().runOnce();
 
@@ -145,7 +150,7 @@ class SignedDeliveryTest
    void rotationSignsWithBothSecretsDuringOverlap() throws Exception
    {
       Integer endpointId = WebhooksTestSupport.endpoint("crm", receiver.url("/hook"));
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhookSecret oldSecret = EndpointSecrets.signingKeys(endpointId).get(0).secret();
 
       String newText = EndpointSecrets.rotate(endpointId, "rotation test");
@@ -202,7 +207,7 @@ class SignedDeliveryTest
    {
       receiver.respond(r -> Receiver.Response.of(500));
       Integer endpointId = WebhooksTestSupport.endpoint("crm", receiver.url("/hook"));
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Ada"));
 
       new DeliveryEngine().runOnce();
@@ -232,7 +237,7 @@ class SignedDeliveryTest
    {
       Integer endpointId = WebhooksTestSupport.insert(WebhooksTables.ENDPOINT, new QRecord().withValue("name", "plain").withValue("url", receiver.url("/hook"))
          .withValue("allowInternalTargets", true).withValue("internalAllowlist", "127.0.0.1")).getValueInteger("id");
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Ada"));
 
       DeliveryEngine.RunSummary summary = new DeliveryEngine().runOnce();

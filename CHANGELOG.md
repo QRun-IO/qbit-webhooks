@@ -25,6 +25,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - The home's separate endpoint-health attention tile, list and diagnostic queries; endpoint state, alerts and Send Test Event remain unchanged.
 
 ### Changed
+- Build the local 1.0.0-RC.10 candidate against QQQ 4.3.0-RC.1 with `qbit-build-parent` 3.0.0-RC.1. Publishing remains disabled.
+- Exercise connection timeouts with a local test socket so the result does not depend on network routing.
 - Pin QQQ to 4.1.0-RC.8 for the released central health API.
 - Pin QQQ to 4.1.0-RC.7 and use its help-bundle parser, registry and guarded startup synchronization. Hosts can override bundle text with a `HOST` bundle.
 - Require QQQ 4.1.0-RC.5 and use its webhook signer, verifier, secret and verification exception (QRun-IO/qqq#1160, F11). Removed the internal signing package; Java consumers must import `com.kingsrook.qqq.backend.core.utils.webhooks` instead.

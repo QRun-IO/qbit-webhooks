@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -114,7 +119,7 @@ class SsrfAndTimeoutDeliveryTest
       Integer endpointId = WebhooksTestSupport.insert(WebhooksTables.ENDPOINT, new QRecord().withValue("name", "rebind")
          .withValue("url", "http://rebind.example.com:" + port + "/hook")).getValueInteger("id");
       EndpointSecrets.rotate(endpointId, "test");
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Mallory"));
 
       new DeliveryEngine().runOnce();
@@ -139,7 +144,7 @@ class SsrfAndTimeoutDeliveryTest
    {
       receiver.respond(r -> new Receiver.Response(307, Map.of("Location", "http://169.254.169.254/latest/meta-data"), "", 0));
       Integer endpointId = WebhooksTestSupport.endpoint("redirector", receiver.url("/hook"));
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Ada"));
 
       new DeliveryEngine().runOnce();
@@ -161,7 +166,7 @@ class SsrfAndTimeoutDeliveryTest
       receiver.respond(r -> new Receiver.Response(200, Map.of(), "late", 3000));
       Integer endpointId = WebhooksTestSupport.endpoint("slow", receiver.url("/hook"));
       SystemWrites.updateOne(WebhooksTables.ENDPOINT, new QRecord().withValue("id", endpointId).withValue("timeoutSeconds", 1));
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Ada"));
 
       long start = System.currentTimeMillis();
@@ -183,7 +188,7 @@ class SsrfAndTimeoutDeliveryTest
    {
       receiver.respond(r -> new Receiver.Response(500, Map.of(), "x".repeat(200_000), 0));
       Integer endpointId = WebhooksTestSupport.endpoint("big", receiver.url("/hook"));
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Ada"));
       new DeliveryEngine().runOnce();
       QRecord attempt = WebhooksTestSupport.all(WebhooksTables.ATTEMPT).get(0);

@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -104,7 +109,7 @@ class WebhooksEsbSourceTest
    @Test
    void remoteTableEventsAreQueuedOnce() throws Exception
    {
-      WebhooksTestSupport.subscribe(endpointId, "orders.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "orders.inserted");
       EsbEvent event = tableEvent("ce-1", "qqq://shop/table/orders", "orders", "inserted", Map.of("id", 7, "total", "19.99"));
       ingest(event);
       ingest(event);
@@ -129,7 +134,7 @@ class WebhooksEsbSourceTest
    @Test
    void ownEventsAreSkippedSoNothingIsSentTwice() throws Exception
    {
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
       WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Ada"));
       assertThat(WebhooksTestSupport.all(WebhooksTables.DELIVERY)).hasSize(1);
 

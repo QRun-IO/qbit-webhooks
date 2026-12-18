@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -153,6 +158,16 @@ public final class SafeHttpClient implements AutoCloseable
     *******************************************************************************/
    public SafeHttpClient(SafeHttpPolicy policy, HostResolver resolver)
    {
+      this(policy, resolver, PlainConnectionSocketFactory.getSocketFactory());
+   }
+
+
+
+   /*******************************************************************************
+    ** Allow package tests to exercise connection failures without a remote peer.
+    *******************************************************************************/
+   SafeHttpClient(SafeHttpPolicy policy, HostResolver resolver, ConnectionSocketFactory httpSockets)
+   {
       this.policy = policy;
       this.rules = new AddressRules(policy.getInternalAllowlist());
       this.resolver = resolver;
@@ -160,7 +175,7 @@ public final class SafeHttpClient implements AutoCloseable
       SSLConnectionSocketFactory ssl = new SSLConnectionSocketFactory(SSLContexts.createSystemDefault(), new String[] {"TLSv1.3", "TLSv1.2"}, null,
          SSLConnectionSocketFactory.getDefaultHostnameVerifier());
       Registry<ConnectionSocketFactory> registry = RegistryBuilder.<ConnectionSocketFactory>create()
-         .register("http", PlainConnectionSocketFactory.getSocketFactory())
+         .register("http", httpSockets)
          .register("https", ssl)
          .build();
 

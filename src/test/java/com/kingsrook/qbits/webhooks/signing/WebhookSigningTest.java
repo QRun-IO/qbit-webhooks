@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -61,7 +66,7 @@ class WebhookSigningTest
    @Test
    void testLocalAndCoreInteropWithRotation() throws Exception
    {
-      List<String> texts = List.of("a-raw-shared-secret-of-enough-length", "whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw");
+      List<String> texts = List.of(java.util.UUID.randomUUID().toString(), WebhookSecret.generate().reveal());
       List<WebhookSecret> secrets = texts.stream().map(WebhookSecret::parse).toList();
       for(byte[] body : List.of(BODY, new byte[0], new byte[] { 0, (byte) 0xff, (byte) 0xc3, (byte) 0xa9, 10 }))
       {

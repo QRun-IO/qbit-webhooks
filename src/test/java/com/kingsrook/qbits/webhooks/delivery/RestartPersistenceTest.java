@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -27,8 +32,8 @@ import java.time.Duration;
 import java.util.List;
 import com.kingsrook.qbits.webhooks.H2Support;
 import com.kingsrook.qbits.webhooks.WebhooksRuntime;
-import com.kingsrook.qbits.webhooks.WebhooksTestSupport.Receiver;
 import com.kingsrook.qbits.webhooks.WebhooksTestSupport;
+import com.kingsrook.qbits.webhooks.WebhooksTestSupport.Receiver;
 import com.kingsrook.qbits.webhooks.metadata.WebhooksTables;
 import com.kingsrook.qbits.webhooks.secrets.EndpointSecrets;
 import com.kingsrook.qqq.backend.core.context.QContext;
@@ -68,7 +73,7 @@ class RestartPersistenceTest
          QInstance first = H2Support.instance(backend, config -> config.withSourceName("first-life"));
          QContext.init(first, WebhooksTestSupport.adminSession());
          Integer endpointId = WebhooksTestSupport.endpoint("crm", receiver.url("/hook"));
-         WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+         WebhooksTestSupport.subscribe(endpointId, "person.inserted");
          WebhooksTestSupport.insert(WebhooksTestSupport.PERSON, new QRecord().withValue("firstName", "Ada").withValue("lastName", "L"));
          String fingerprint = EndpointSecrets.signingKeys(endpointId).get(0).fingerprint();
          QContext.clear();

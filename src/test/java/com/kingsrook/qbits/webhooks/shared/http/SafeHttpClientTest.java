@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -25,6 +30,9 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.net.SocketAddress;
+import java.net.SocketTimeoutException;
 import java.net.UnknownHostException;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
@@ -34,6 +42,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import org.apache.http.conn.socket.PlainConnectionSocketFactory;
+import org.apache.http.protocol.HttpContext;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,7 +51,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 
 /*******************************************************************************
@@ -357,19 +366,31 @@ class SafeHttpClientTest
 
 
    /*******************************************************************************
-    ** Connect timeout against a non-routable address (allowlisted). Skipped
-    ** when the network answers "unreachable" at once instead of dropping.
+    ** Exercise Apache's connection timeout mapping without relying on a network route.
     *******************************************************************************/
    @Test
    void testConnectTimeout()
    {
-      SafeHttpPolicy policy = SafeHttpPolicy.defaults().withAllowPlainHttp(true).withInternalAllowlist(List.of("10.255.255.1"))
-         .withConnectTimeout(Duration.ofMillis(300)).withTotalTimeout(Duration.ofSeconds(10));
-      try(SafeHttpClient client = new SafeHttpClient(policy))
+      SafeHttpPolicy policy = localPolicy().withConnectTimeout(Duration.ofMillis(300));
+      var sockets = new PlainConnectionSocketFactory()
       {
-         SafeHttpException e = catchSafe(() -> client.post("http://10.255.255.1:81/x", Map.of(), new byte[0]));
-         assumeTrue(e.getReason() == SafeHttpException.Reason.CONNECT_TIMEOUT, "network rejected the connect immediately (" + e.getReason() + "); cannot observe a connect timeout here");
-         assertThat(e.getReason()).isEqualTo(SafeHttpException.Reason.CONNECT_TIMEOUT);
+         @Override
+         public Socket createSocket(HttpContext context)
+         {
+            return (new Socket()
+            {
+               @Override
+               public void connect(SocketAddress address, int timeout) throws SocketTimeoutException
+               {
+                  assertThat(timeout).isEqualTo(300);
+                  throw (new SocketTimeoutException("Simulated connection timeout"));
+               }
+            });
+         }
+      };
+      try(SafeHttpClient client = new SafeHttpClient(policy, InetAddress::getAllByName, sockets))
+      {
+         assertReason(() -> client.post("http://127.0.0.1:" + port + "/ok", Map.of(), new byte[0]), SafeHttpException.Reason.CONNECT_TIMEOUT);
       }
    }
 

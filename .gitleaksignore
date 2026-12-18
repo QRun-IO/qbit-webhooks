@@ -1,0 +1,5 @@
+# Reviewed historical Gitleaks matches. Each entry is limited to one commit, path, rule and line.
+# Recheck against source before changing an entry. Keep new occurrences visible.
+
+# WebhookSigningTest signs fixture bodies locally with two rotation examples and compares local and Core signatures.
+f33e592aef8b51fd5cf95b9b581106aaaf252085:src/test/java/com/kingsrook/qbits/webhooks/signing/WebhookSigningTest.java:generic-api-key:64

@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -41,6 +46,7 @@ import com.kingsrook.qqq.backend.core.actions.tables.UpdateAction;
 import com.kingsrook.qqq.backend.core.context.QContext;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.instances.AbstractQQQApplication;
+import com.kingsrook.qqq.backend.core.logging.QLogger;
 import com.kingsrook.qqq.backend.core.model.actions.tables.delete.DeleteInput;
 import com.kingsrook.qqq.backend.core.model.actions.tables.update.UpdateInput;
 import com.kingsrook.qqq.backend.core.model.data.QRecord;
@@ -74,6 +80,8 @@ import com.kingsrook.qqq.middleware.javalin.QApplicationJavalinServer;
  *******************************************************************************/
 public class WebhooksDemoServer extends AbstractQQQApplication
 {
+   private static final QLogger LOG = QLogger.getLogger(WebhooksDemoServer.class);
+
    private static final String BLOG = "cms_blog_post";
 
 
@@ -191,7 +199,7 @@ public class WebhooksDemoServer extends AbstractQQQApplication
       {
          for(String type : List.of("inserted", "updated", "deleted"))
          {
-            WebhooksTestSupport.subscribe(endpoint, BLOG + "." + type, s -> { });
+            WebhooksTestSupport.subscribe(endpoint, BLOG + "." + type);
          }
       }
       WebhooksTestSupport.subscribe(slack, BLOG + ".inserted", s -> s.withValue("detailLevel", "KEYS_ONLY").withValue("description", "New posts only"));
@@ -249,6 +257,6 @@ public class WebhooksDemoServer extends AbstractQQQApplication
       seed(seedInstance, receiver);
 
       new QApplicationJavalinServer(application).withPort(port).withServeFrontendNext(true).start();
-      System.out.println("Webhooks demo on http://localhost:" + port + "/app/webhooks");
+      LOG.info("Webhooks demo on http://localhost:" + port + "/app/webhooks");
    }
 }

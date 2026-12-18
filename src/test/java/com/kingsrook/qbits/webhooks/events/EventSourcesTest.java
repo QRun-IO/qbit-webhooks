@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -97,8 +102,8 @@ class EventSourcesTest
    @Test
    void updateAndDeleteEvents() throws Exception
    {
-      WebhooksTestSupport.subscribe(endpointId, "person.updated", s -> { });
-      WebhooksTestSupport.subscribe(endpointId, "person.deleted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.updated");
+      WebhooksTestSupport.subscribe(endpointId, "person.deleted");
       Integer id = person("Ada", "new");
 
       new UpdateAction().execute(new UpdateInput(WebhooksTestSupport.PERSON).withRecord(new QRecord().withValue("id", id).withValue("status", "active")));
@@ -128,7 +133,7 @@ class EventSourcesTest
    {
       WebhooksRegistry.of(QContext.getQInstance()).register(new WebhookEventType().withName("person.activated").withKind(WebhookEventKind.TABLE_UPDATE)
          .withTableName(WebhooksTestSupport.PERSON).withFieldName("status").withValue("active"));
-      WebhooksTestSupport.subscribe(endpointId, "person.activated", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.activated");
       Integer id = person("Ada", "new");
 
       new UpdateAction().execute(new UpdateInput(WebhooksTestSupport.PERSON).withRecord(new QRecord().withValue("id", id).withValue("lastName", "Byron")));
@@ -192,8 +197,8 @@ class EventSourcesTest
    @Test
    void processEvents() throws Exception
    {
-      WebhooksTestSupport.subscribe(endpointId, "process.testProcess.completed", s -> { });
-      WebhooksTestSupport.subscribe(endpointId, "process.testProcess.failed", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "process.testProcess.completed");
+      WebhooksTestSupport.subscribe(endpointId, "process.testProcess.failed");
 
       RunProcessInput ok = new RunProcessInput();
       ok.setProcessName(WebhooksTestSupport.TEST_PROCESS);
@@ -229,7 +234,7 @@ class EventSourcesTest
    void customEvents() throws Exception
    {
       Webhooks.registerEventType(new WebhookEventType().withName("post.published").withKind(WebhookEventKind.CUSTOM));
-      WebhooksTestSupport.subscribe(endpointId, "post.published", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "post.published");
       assertThat(Webhooks.fire("post.published", Map.of("slug", "hello-world"))).isEqualTo(1);
       assertThat(data(0).getString("slug")).isEqualTo("hello-world");
       assertThat(WebhooksTestSupport.all(WebhooksTables.DELIVERY).get(0).getValueString("source")).isEqualTo("CUSTOM");

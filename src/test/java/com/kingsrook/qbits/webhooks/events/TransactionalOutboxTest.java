@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
@@ -56,10 +61,13 @@ class TransactionalOutboxTest
       System.setProperty(WebhooksTestSupport.KEY_PROPERTY, java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123456789abcdef".getBytes()));
       RDBMSBackendMetaData backend = H2Support.backend("mem", "outbox");
       H2Support.prime(backend);
-      instance = H2Support.instance(backend, config -> { });
+      instance = H2Support.instance(backend, config ->
+      {
+         // Use the default test configuration.
+      });
       QContext.init(instance, WebhooksTestSupport.adminSession());
       Integer endpointId = WebhooksTestSupport.endpoint("crm", "http://127.0.0.1:9/hook");
-      WebhooksTestSupport.subscribe(endpointId, "person.inserted", s -> { });
+      WebhooksTestSupport.subscribe(endpointId, "person.inserted");
    }
 
 
