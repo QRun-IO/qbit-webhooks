@@ -1,22 +1,26 @@
 /*
+ * Copyright (c) 2021-2025 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * QQQ - Low-code Application Framework for Engineers.
  * Copyright (C) 2021-2025.  Kingsrook, LLC
  * 651 N Broad St Ste 205 # 6917 | Middletown DE 19709 | United States
  * contact@kingsrook.com
  * https://github.com/Kingsrook/
  *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU Affero General Public License as
- * published by the Free Software Foundation, either version 3 of the
- * License, or (at your option) any later version.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU Affero General Public License for more details.
+ *     https://www.apache.org/licenses/LICENSE-2.0
  *
- * You should have received a copy of the GNU Affero General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 package com.kingsrook.qbits.webhooks.registry;
@@ -29,8 +33,6 @@ import com.kingsrook.qqq.backend.core.actions.values.QCustomPossibleValueProvide
 import com.kingsrook.qqq.backend.core.context.QContext;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.model.actions.values.SearchPossibleValueSourceInput;
-import com.kingsrook.qqq.backend.core.model.metadata.MetaDataProducerInterface;
-import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
 import com.kingsrook.qqq.backend.core.model.metadata.possiblevalues.QPossibleValue;
@@ -39,69 +41,64 @@ import com.kingsrook.qqq.backend.core.utils.ValueUtils;
 
 
 /*******************************************************************************
- ** PVS for webhook event types - custom PVS implementation, that uses Webhook
- ** Registry as backend.
+ ** The registered event types as a possible-value source (the "Event Type"
+ ** picker on subscriptions and deliveries). Labels read
+ ** {@code <label> (<name>)}, so people see both.
  *******************************************************************************/
-public class WebhookEventTypePossibleValueSource implements QCustomPossibleValueProvider<String>, MetaDataProducerInterface<QPossibleValueSource>
+public class WebhookEventTypePossibleValueSource implements QCustomPossibleValueProvider<String>
 {
-   public static final String NAME = "WebhookEventType";
+   public static final String NAME = "webhooks_event_type";
 
 
 
-   /***************************************************************************
-    **
-    ***************************************************************************/
-   @Override
-   public QPossibleValueSource produce(QInstance qInstance) throws QException
+   /*******************************************************************************
+    ** The source definition.
+    *******************************************************************************/
+   public static QPossibleValueSource definition()
    {
-      return new QPossibleValueSource()
+      return (new QPossibleValueSource()
          .withName(NAME)
+         .withLabel("Webhook Event Type")
          .withIdType(QFieldType.STRING)
-         .withCustomCodeReference(new QCodeReference(getClass()));
+         .withCustomCodeReference(new QCodeReference(WebhookEventTypePossibleValueSource.class)));
    }
 
 
 
-   /***************************************************************************
-    **
-    ***************************************************************************/
+   /*******************************************************************************
+    ** One value by id.
+    *******************************************************************************/
    @Override
    public QPossibleValue<String> getPossibleValue(Serializable id)
    {
-      WebhookEventType webhookEventType = WebhooksRegistry.ofOrWithNew(QContext.getQInstance()).getWebhookEventType(ValueUtils.getValueAsString(id));
-      if(webhookEventType == null)
-      {
-         return (null);
-      }
-
-      return getPossibleValue(webhookEventType);
+      WebhookEventType type = WebhooksRegistry.of(QContext.getQInstance()).get(ValueUtils.getValueAsString(id));
+      return (type == null ? null : toValue(type));
    }
 
 
 
-   /***************************************************************************
-    **
-    ***************************************************************************/
-   private static QPossibleValue<String> getPossibleValue(WebhookEventType webhookEventType)
-   {
-      return new QPossibleValue<>(webhookEventType.getName(), webhookEventType.getLabel());
-   }
-
-
-
-   /***************************************************************************
-    **
-    ***************************************************************************/
+   /*******************************************************************************
+    ** Search.
+    *******************************************************************************/
    @Override
    public List<QPossibleValue<String>> search(SearchPossibleValueSourceInput input) throws QException
    {
-      List<QPossibleValue<String>> allPossibleValues = new ArrayList<>();
-      for(WebhookEventType webhookEventType : WebhooksRegistry.ofOrWithNew(QContext.getQInstance()).getAllWebhookEventTypes())
+      List<QPossibleValue<String>> values = new ArrayList<>();
+      for(WebhookEventType type : WebhooksRegistry.of(QContext.getQInstance()).getAll())
       {
-         allPossibleValues.add(getPossibleValue(webhookEventType));
+         values.add(toValue(type));
       }
-
-      return completeCustomPVSSearch(input, allPossibleValues);
+      return (completeCustomPVSSearch(input, values));
    }
 
+
+
+   /*******************************************************************************
+    ** Value for a type.
+    *******************************************************************************/
+   private static QPossibleValue<String> toValue(WebhookEventType type)
+   {
+      String label = type.getLabel() == null ? type.getName() : type.getLabel() + " (" + type.getName() + ")";
+      return (new QPossibleValue<>(type.getName(), label));
+   }
 }
