@@ -1,60 +1,27 @@
-# AGENTS.md
+# qbit-webhooks
 
-This file provides guidance to coding agents working in this repository (same content as CLAUDE.md).
+Level: Installed by others
 
-## Project Overview
+## Before editing
 
-**QBit Webhooks**: signed, SSRF-safe outbound webhooks for QQQ applications. It covers:
-- table, process, ESB and custom events
-- subscriptions with filters, and an outbox with replica-safe claims
-- retries, dead letters, endpoint health, and an app home
+Read [README.md](README.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_STYLE.md](CODE_STYLE.md) for setup and conventions on this branch.
+Apply the existing project instructions in [AGENT-NOTES.md](AGENT-NOTES.md) and [CLAUDE-NOTES.md](CLAUDE-NOTES.md).
+Edit the notes when project rules change. Keep `CLAUDE.md` as the single `@AGENTS.md` import.
+For vulnerability reports, follow [SECURITY.md](SECURITY.md).
 
-Design: `docs/DESIGN.md` (from QRun-IO/qqq#1105). Inbound webhooks are phase 2 (DESIGN section 10).
+## Where to work
 
-## Build Commands
+Start in `src/`. Check dependencies and build plugins in `pom.xml`.
+Use `checkstyle/` for style rules.
+Review `docs/` when changing public behavior or configuration.
+Use a local receiver or stub in delivery tests. Keep test messages out of live destinations.
 
-```bash
-./mvnw compile          # always use the wrapper: Maven 3.10 cannot read the parent POM
-./mvnw test
-./mvnw verify           # tests + Checkstyle + JaCoCo gate (70% instructions, 90% classes)
-```
+## Checks
 
-## Architecture
+Run `./mvnw verify` from the Maven project root.
+Update `CHANGELOG.md` for user-visible changes.
+Run `git diff --check` and report failed or skipped checks, including any missing prerequisites.
 
-- **Entry point:** `WebhooksQBitProducer implements QBitMetaDataProducer<WebhooksQBitConfig>`. Optional: `WebhooksEsbSource.configure(qInstance)` for ESB topics.
-- **Packages:**
-  - `metadata` (tables, enums, validating customizers), `registry` (event types)
-  - `events`:
-    - record and process listeners
-    - `DeliveryOutbox`, `SubscriptionMatcher`, `PayloadBuilder`
-  - `delivery`:
-    - `DeliveryEngine` (claim, send, outcome), `EndpointHealth`
-    - `WebhooksAlerts` (reflective Alerts SPI)
-  - `secrets` (AES-GCM, env references, rotation), `processes`, `app` (home, secret widget), `permissions`, `esb`, `support/SystemWrites`.
-  - `shared`: INTERNAL COPY of the core signer and safe HTTP client (QRun-IO/qqq#1109). Replace with `core.utils.webhooks` / `core.utils.http` at QQQ 4.1.0-RC.5 (DESIGN section 11). Keep it identical to core until then.
+## Differences
 
-## Invariants
-
-- A delivery is sent only by the runner whose insert of (`deliveryId`, `attemptNumber`) succeeded. Never send without a claim.
-- Payloads are built at queue time and stored; retries resend the same bytes and the same `webhook-id`.
-- Secrets are never stored, logged, audited, put in process results, or returned in plain text. Only fingerprints.
-- Outbound requests go only through `SafeHttpClient` (via `WebhooksRuntime.httpClient`).
-- The qbit's own writes go through `SystemWrites` (authorized scope; customizers can tell them from people's).
-- No static config caches: read config with `WebhooksRuntime.config()`.
-
-## Naming (owner rule)
-
-- Tables are lowercase snake_case, prefixed `webhooks_`; the backend name is the table name; column names are snake_case.
-- Permissions: `webhooks.view`, `webhooks.manage`, `webhooks.admin` (and `webhooks.hasAccess`).
-- Data lives in standard visible tables. Processes are table or record actions, never in the nav. The nav lists only the main tables.
-
-## Code Style
-
-3-space indent, braces on the next line, `return (x);`, flower-box Javadoc on every class and method, fluent `withX()` setters.
-
-## Release
-
-- CircleCI qqq-orb 0.6.8.
-- `develop` publishes SNAPSHOTs.
-- `release/*` publishes RCs.
-- `vX.Y.Z` tags publish releases (GA tags only).
+Use the Maven wrapper in this branch so local Maven upgrades cannot change the build.
